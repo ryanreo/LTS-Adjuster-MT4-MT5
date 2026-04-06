@@ -35,6 +35,7 @@ double g_risk_percent;
 double g_sl_price = 0;
 double g_tp_price = 0;
 bool   g_tp_is_auto = true;
+double g_target_rr = 1.0;
 double g_lot_size = 0;
 string g_last_trade_status = "Status: Ready";
 
@@ -183,7 +184,10 @@ void BuildGUI() {
     CreateEdit("LSC_INP_TP", DoubleToString(g_tp_price, str_d), VAL_X - 80, Y - 3, 80, 22, 10, clrWhite, C'20,20,20');
     
     Y += 25;
-    CreateText("LSC_RR", "RR -> 1:1.0", VAL_X - 100, Y-3, 100, 20, 9, C'100,200,100', ALIGN_RIGHT);
+    CreateLabel("LSC_RR_L", "Risk : Reward", IN_X, Y, 10, C'160,160,160');
+    CreateButton("LSC_BTN_RR_MIN", "-", VAL_X - 100, Y - 3, 25, 20, 10, clrWhite, C'65,65,70');
+    CreateEdit("LSC_INP_RR", DoubleToString(g_target_rr, 1), VAL_X - 75, Y - 3, 50, 20, 9, C'100,255,100', C'20,20,20');
+    CreateButton("LSC_BTN_RR_PLUS", "+", VAL_X - 25, Y - 3, 25, 20, 10, clrWhite, C'65,65,70');
     
     Y += 25;
     CreateLabel("LSC_PIP_L", "1 Lot Risk", IN_X, Y, 10, C'160,160,160');
@@ -237,14 +241,15 @@ void UpdateCalculations() {
     double sl_dist_raw = MathAbs(current_price - g_sl_price);
     
     if (g_tp_is_auto && sl_dist_raw > 0) {
-        if (g_sl_price > current_price) g_tp_price = current_price - (sl_dist_raw * DefaultRR);
-        else g_tp_price = current_price + (sl_dist_raw * DefaultRR);
+        if (g_sl_price > current_price) g_tp_price = current_price - (sl_dist_raw * g_target_rr);
+        else g_tp_price = current_price + (sl_dist_raw * g_target_rr);
         ObjectSetString(0, "LSC_INP_TP", OBJPROP_TEXT, DoubleToString(g_tp_price, d));
     }
     
     double tp_dist_raw = MathAbs(g_tp_price - current_price);
     double rr = (sl_dist_raw > 0) ? (tp_dist_raw / sl_dist_raw) : 0;
-    ObjectSetString(0, "LSC_RR", OBJPROP_TEXT, "RR -> 1:" + DoubleToString(rr, 1));
+    
+    if (!g_tp_is_auto) ObjectSetString(0, "LSC_INP_RR", OBJPROP_TEXT, DoubleToString(rr, 1));
     
     double tick_size = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_SIZE);
     double tick_value = SymbolInfoDouble(_Symbol, SYMBOL_TRADE_TICK_VALUE);
@@ -391,12 +396,13 @@ void DeleteUI() {
 //+------------------------------------------------------------------+
 int OnInit() {
     g_risk_percent = RiskPercent;
+    g_target_rr = DefaultRR;
     
     // Provide a smart default SL price slightly below Ask price
     double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
     double pt = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
     g_sl_price = ask - (DefaultSL_Pips * pt * 10);
-    g_tp_price = ask + (DefaultSL_Pips * DefaultRR * pt * 10);
+    g_tp_price = ask + (DefaultSL_Pips * g_target_rr * pt * 10);
     
     DeleteUI(); // Clean potential leftovers
     BuildGUI();
@@ -431,6 +437,17 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
              if (g_risk_percent < 0.1) g_risk_percent = 0.1;
              ObjectSetString(0, "LSC_INP_RISK", OBJPROP_TEXT, DoubleToString(g_risk_percent, 2));
         }
+        else if (sparam == "LSC_BTN_RR_PLUS") {
+             g_target_rr += 0.5;
+             ObjectSetString(0, "LSC_INP_RR", OBJPROP_TEXT, DoubleToString(g_target_rr, 1));
+             g_tp_is_auto = true;
+        }
+        else if (sparam == "LSC_BTN_RR_MIN") {
+             g_target_rr -= 0.5;
+             if (g_target_rr < 0.5) g_target_rr = 0.5;
+             ObjectSetString(0, "LSC_INP_RR", OBJPROP_TEXT, DoubleToString(g_target_rr, 1));
+             g_tp_is_auto = true;
+        }
         if (StringFind(sparam, "LSC_BTN") != -1) {
              ObjectSetInteger(0, sparam, OBJPROP_STATE, false);
         }
@@ -443,6 +460,12 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
              g_risk_percent = StringToDouble(ObjectGetString(0, "LSC_INP_RISK", OBJPROP_TEXT));
              if (g_risk_percent < 0.1) g_risk_percent = 0.1;
              ObjectSetString(0, "LSC_INP_RISK", OBJPROP_TEXT, DoubleToString(g_risk_percent, 2));
+        }
+        else if (sparam == "LSC_INP_RR") {
+             g_target_rr = StringToDouble(ObjectGetString(0, "LSC_INP_RR", OBJPROP_TEXT));
+             if (g_target_rr < 0.1) g_target_rr = 0.1;
+             ObjectSetString(0, "LSC_INP_RR", OBJPROP_TEXT, DoubleToString(g_target_rr, 1));
+             g_tp_is_auto = true; // explicitly link back
         }
         else if (sparam == "LSC_INP_SL") {
              g_sl_price = StringToDouble(ObjectGetString(0, "LSC_INP_SL", OBJPROP_TEXT));
