@@ -37,6 +37,7 @@ double g_tp_price = 0;
 bool   g_tp_is_auto = true;
 double g_target_rr = 1.0;
 double g_lot_size = 0;
+int    g_trade_direction = 0; // 0 = Buy, 1 = Sell
 string g_last_trade_status = "Status: Ready";
 
 bool   g_warning_sl_zero = false;
@@ -138,7 +139,7 @@ void BuildGUI() {
     int BASE_X = Panel_X; 
     int BASE_Y = Panel_Y;  
     int W = 260;
-    int H = 465; 
+    int H = 505; 
     
     int IN_X = BASE_X + 15;      // text begins 15px margin from left edge
     int VAL_X = BASE_X + W - 15; // rightmost boundary of inputs
@@ -162,6 +163,10 @@ void BuildGUI() {
     
     // Separator line
     CreateLabel("LSC_SEP1", "--------------------------------------------------------", IN_X, Y + 20, 8, C'60,60,65');
+    
+    Y += 40; // Direction Row
+    CreateLabel("LSC_DIR_L", "Setup Direction", IN_X, Y, 10, C'160,160,160');
+    CreateButton("LSC_BTN_DIR", "LONG (BUY)", VAL_X - 100, Y - 3, 100, 22, 10, clrWhite, C'40,160,80');
     
     Y += 40; // Risk Row
     CreateLabel("LSC_RISK_L", "Risk %", IN_X, Y, 10, C'160,160,160');
@@ -236,8 +241,18 @@ void UpdateCalculations() {
     int d = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
     double pt = SymbolInfoDouble(_Symbol, SYMBOL_POINT);
     
-    // Determine target execution side dynamically based on SL vs current price
-    double current_price = (g_sl_price > bid) ? bid : ask; 
+    // Auto-detect direction flip if user manually enters crossing SL
+    if (g_trade_direction == 0 && g_sl_price > ask && g_sl_price > 0) {
+        g_trade_direction = 1;
+        ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "SHORT (SELL)");
+        ObjectSetInteger(0, "LSC_BTN_DIR", OBJPROP_BGCOLOR, C'190,40,40');
+    } else if (g_trade_direction == 1 && g_sl_price < bid && g_sl_price > 0) {
+        g_trade_direction = 0;
+        ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "LONG (BUY)");
+        ObjectSetInteger(0, "LSC_BTN_DIR", OBJPROP_BGCOLOR, C'40,160,80');
+    }
+    
+    double current_price = (g_trade_direction == 0) ? ask : bid; 
     double sl_dist_raw = MathAbs(current_price - g_sl_price);
     
     if (g_tp_is_auto && sl_dist_raw > 0) {
@@ -428,6 +443,30 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
     if (id == CHARTEVENT_OBJECT_CLICK) {
         if (sparam == "LSC_BTN_BUY") ExecuteTrade(ORDER_BUY);
         else if (sparam == "LSC_BTN_SELL") ExecuteTrade(ORDER_SELL);
+        else if (sparam == "LSC_BTN_DIR") {
+            ObjectSetInteger(0, sparam, OBJPROP_STATE, false);
+            double bid = SymbolInfoDouble(_Symbol, SYMBOL_BID);
+            double ask = SymbolInfoDouble(_Symbol, SYMBOL_ASK);
+            int d = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
+            
+            double current_price = (g_trade_direction == 0) ? ask : bid;
+            double sl_dist = MathAbs(current_price - g_sl_price);
+            
+            // Flip the mode
+            if (g_trade_direction == 0) {
+                g_trade_direction = 1;
+                ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "SHORT (SELL)");
+                ObjectSetInteger(0, "LSC_BTN_DIR", OBJPROP_BGCOLOR, C'190,40,40');
+                if (sl_dist > 0) g_sl_price = bid + sl_dist;
+            } else {
+                g_trade_direction = 0;
+                ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "LONG (BUY)");
+                ObjectSetInteger(0, "LSC_BTN_DIR", OBJPROP_BGCOLOR, C'40,160,80');
+                if (sl_dist > 0) g_sl_price = ask - sl_dist;
+            }
+            g_tp_is_auto = true; 
+            ObjectSetString(0, "LSC_INP_SL", OBJPROP_TEXT, DoubleToString(g_sl_price, d));
+        }
         else if (sparam == "LSC_BTN_R_PLUS") {
              g_risk_percent += 0.5;
              ObjectSetString(0, "LSC_INP_RISK", OBJPROP_TEXT, DoubleToString(g_risk_percent, 2));
