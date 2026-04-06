@@ -138,8 +138,8 @@ void CreateText(string name, string text, int x, int y, int w, int h, int size, 
 void BuildGUI() {
     int BASE_X = Panel_X; 
     int BASE_Y = Panel_Y;  
-    int W = 260;
-    int H = 505; 
+    int W = 290;
+    int H = 600; 
     
     int IN_X = BASE_X + 15;      // text begins 15px margin from left edge
     int VAL_X = BASE_X + W - 15; // rightmost boundary of inputs
@@ -149,74 +149,74 @@ void BuildGUI() {
     CreateBG("LSC_BG", BASE_X, BASE_Y, W, H, C'28,28,30');
     
     // Title
-    CreateLabel("LSC_TITLE", "RISK MANAGER EA", IN_X, BASE_Y + 15, 11, C'70,180,250');
+    CreateLabel("LSC_TITLE", "RISK MANAGER EA", IN_X + 15, BASE_Y + 15, 12, C'70,180,250');
     
-    int Y = BASE_Y + 45;
+    int Y = BASE_Y + 50;
     
     // Account details
     CreateLabel("LSC_BAL_L", "Balance:", IN_X, Y, 10, C'160,160,160');
     CreateText("LSC_BAL_V", "$0.00", VAL_X - 100, Y-3, 100, 20, 10, clrWhite, ALIGN_RIGHT);
     
-    Y += 20;
+    Y += 25;
     CreateLabel("LSC_EQ_L", "Equity:", IN_X, Y, 10, C'160,160,160');
     CreateText("LSC_EQ_V", "$0.00", VAL_X - 100, Y-3, 100, 20, 10, C'200,200,200', ALIGN_RIGHT);
     
     // Separator line
-    CreateLabel("LSC_SEP1", "--------------------------------------------------------", IN_X, Y + 20, 8, C'60,60,65');
+    CreateLabel("LSC_SEP1", "-------------------------------------------------------------", IN_X, Y + 15, 8, C'60,60,65');
     
-    Y += 40; // Direction Row
+    Y += 35; // Direction Row
     CreateLabel("LSC_DIR_L", "Setup Direction", IN_X, Y, 10, C'160,160,160');
-    CreateButton("LSC_BTN_DIR", "LONG (BUY)", VAL_X - 100, Y - 3, 100, 22, 10, clrWhite, C'40,160,80');
+    CreateButton("LSC_BTN_DIR", "LONG", VAL_X - 100, Y - 3, 100, 22, 10, clrWhite, C'40,160,80');
     
-    Y += 40; // Risk Row
+    Y += 35; // Risk Row
     CreateLabel("LSC_RISK_L", "Risk %", IN_X, Y, 10, C'160,160,160');
     // Align Risk Box
     CreateButton("LSC_BTN_R_MIN", "-", VAL_X - 100, Y - 3, 25, 20, 10, clrWhite, C'65,65,70');
     CreateEdit("LSC_INP_RISK", DoubleToString(g_risk_percent, 2), VAL_X - 75, Y - 3, 50, 20, 9, C'255,200,50', C'20,20,20');
     CreateButton("LSC_BTN_R_PLUS", "+", VAL_X - 25, Y - 3, 25, 20, 10, clrWhite, C'65,65,70');
     
-    Y += 25;
+    Y += 30;
     CreateLabel("LSC_RAMT_L", "Risk Amount", IN_X, Y, 10, C'160,160,160');
     CreateText("LSC_RAMT_V", "$0.00", VAL_X - 100, Y-3, 100, 20, 10, C'255,100,100', ALIGN_RIGHT);
     
     Y += 35;
     CreateLabel("LSC_SL_L", "Stop Loss (Price)", IN_X, Y, 10, C'160,160,160');
     int str_d = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
-    CreateEdit("LSC_INP_SL", DoubleToString(g_sl_price, str_d), VAL_X - 80, Y - 3, 80, 22, 10, clrWhite, C'20,20,20');
+    CreateEdit("LSC_INP_SL", DoubleToString(g_sl_price, str_d), VAL_X - 85, Y - 3, 85, 22, 10, clrWhite, C'20,20,20');
     
-    Y += 30;
+    Y += 35;
     CreateLabel("LSC_TP_L", "Take Profit (Price)", IN_X, Y, 10, C'160,160,160');
-    CreateEdit("LSC_INP_TP", DoubleToString(g_tp_price, str_d), VAL_X - 80, Y - 3, 80, 22, 10, clrWhite, C'20,20,20');
+    CreateEdit("LSC_INP_TP", DoubleToString(g_tp_price, str_d), VAL_X - 85, Y - 3, 85, 22, 10, clrWhite, C'20,20,20');
     
-    Y += 25;
+    Y += 35;
     CreateLabel("LSC_RR_L", "Risk : Reward", IN_X, Y, 10, C'160,160,160');
     CreateButton("LSC_BTN_RR_MIN", "-", VAL_X - 100, Y - 3, 25, 20, 10, clrWhite, C'65,65,70');
     CreateEdit("LSC_INP_RR", DoubleToString(g_target_rr, 1), VAL_X - 75, Y - 3, 50, 20, 9, C'100,255,100', C'20,20,20');
     CreateButton("LSC_BTN_RR_PLUS", "+", VAL_X - 25, Y - 3, 25, 20, 10, clrWhite, C'65,65,70');
     
-    Y += 25;
+    Y += 35;
     CreateLabel("LSC_PIP_L", "1 Lot Risk", IN_X, Y, 10, C'160,160,160');
     CreateText("LSC_PIP_V", "$0.00", VAL_X - 100, Y-3, 100, 20, 10, clrWhite, ALIGN_RIGHT);
     
-    Y += 30;
+    Y += 35;
     CreateLabel("LSC_POT_LOSS", "-$0.00", IN_X, Y, 10, C'255,80,80');
     CreateText("LSC_POT_PROF", "+$0.00", VAL_X - 100, Y-3, 100, 20, 10, C'80,255,80', ALIGN_RIGHT);
     
-    Y += 20;
-    CreateLabel("LSC_SEP2", "--------------------------------------------------------", IN_X, Y, 8, C'60,60,65');
+    Y += 25;
+    CreateLabel("LSC_SEP2", "-------------------------------------------------------------", IN_X, Y, 8, C'60,60,65');
     
-    Y += 25; // Lot size
+    Y += 30; // Lot size
     CreateText("LSC_LOT_L", "CALCULATED LOT SIZE", IN_X, Y, INNER_W, 20, 10, C'160,160,160', ALIGN_CENTER);
     
-    Y += 20;
+    Y += 25;
     CreateText("LSC_LOT_V", "0.00", IN_X, Y, INNER_W, 42, 24, C'255,215,0', ALIGN_CENTER); 
     
-    Y += 48;
-    // Trade buttons perfectly filling the bottom width 230
-    CreateButton("LSC_BTN_SELL", "SELL NOW", BASE_X + 15, Y, 110, 35, 11, clrWhite, C'190,40,40');
-    CreateButton("LSC_BTN_BUY", "BUY NOW", BASE_X + 135, Y, 110, 35, 11, clrWhite, C'40,160,80');
+    Y += 55;
+    // Trade buttons perfectly filling the bottom width 260
+    CreateButton("LSC_BTN_SELL", "SELL NOW", BASE_X + 15, Y, 125, 35, 11, clrWhite, C'190,40,40');
+    CreateButton("LSC_BTN_BUY", "BUY NOW", BASE_X + 150, Y, 125, 35, 11, clrWhite, C'40,160,80');
     
-    Y += 45;
+    Y += 50;
     CreateText("LSC_STATUS", "Ready", IN_X, Y, INNER_W, 20, 9, C'150,150,150', ALIGN_CENTER); 
 }
 
@@ -244,11 +244,11 @@ void UpdateCalculations() {
     // Auto-detect direction flip if user manually enters crossing SL
     if (g_trade_direction == 0 && g_sl_price > ask && g_sl_price > 0) {
         g_trade_direction = 1;
-        ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "SHORT (SELL)");
+        ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "SHORT");
         ObjectSetInteger(0, "LSC_BTN_DIR", OBJPROP_BGCOLOR, C'190,40,40');
     } else if (g_trade_direction == 1 && g_sl_price < bid && g_sl_price > 0) {
         g_trade_direction = 0;
-        ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "LONG (BUY)");
+        ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "LONG");
         ObjectSetInteger(0, "LSC_BTN_DIR", OBJPROP_BGCOLOR, C'40,160,80');
     }
     
@@ -455,12 +455,12 @@ void OnChartEvent(const int id, const long &lparam, const double &dparam, const 
             // Flip the mode
             if (g_trade_direction == 0) {
                 g_trade_direction = 1;
-                ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "SHORT (SELL)");
+                ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "SHORT");
                 ObjectSetInteger(0, "LSC_BTN_DIR", OBJPROP_BGCOLOR, C'190,40,40');
                 if (sl_dist > 0) g_sl_price = bid + sl_dist;
             } else {
                 g_trade_direction = 0;
-                ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "LONG (BUY)");
+                ObjectSetString(0, "LSC_BTN_DIR", OBJPROP_TEXT, "LONG");
                 ObjectSetInteger(0, "LSC_BTN_DIR", OBJPROP_BGCOLOR, C'40,160,80');
                 if (sl_dist > 0) g_sl_price = ask - sl_dist;
             }
