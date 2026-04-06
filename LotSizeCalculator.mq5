@@ -27,6 +27,8 @@ input ulong    MagicNumber = 888111;  // Magic Number for Trades
 input int      Slippage = 3;          // Slippage Limit
 input color    PanelColor = clrBlack; // Panel Background Color
 input color    TextColor = clrWhite;  // Text Color
+input int      Panel_X = 20;          // Panel X Position (Left/Right adjust)
+input int      Panel_Y = 20;          // Panel Y Position (Up/Down adjust)
 
 //--- globals ---
 double g_risk_percent;
@@ -43,9 +45,9 @@ bool   g_warning_max_lot = false;
 //+------------------------------------------------------------------+
 //| UI Object Abstractions                                           |
 //+------------------------------------------------------------------+
-void CreateLabel(string name, string text, int x, int y, int size, color txt_color, bool right_align=false) {
+void CreateLabel(string name, string text, int x, int y, int size, color txt_color) {
     ObjectCreate(0, name, OBJ_LABEL, 0, 0, 0);
-    ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
+    ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);
     ObjectSetInteger(0, name, OBJPROP_XDISTANCE, x);
     ObjectSetInteger(0, name, OBJPROP_YDISTANCE, y);
     ObjectSetString(0, name, OBJPROP_TEXT, text);
@@ -54,13 +56,12 @@ void CreateLabel(string name, string text, int x, int y, int size, color txt_col
     ObjectSetInteger(0, name, OBJPROP_COLOR, txt_color);
     ObjectSetInteger(0, name, OBJPROP_SELECTABLE, false);
     ObjectSetInteger(0, name, OBJPROP_HIDDEN, true);
-    if (right_align) ObjectSetInteger(0, name, OBJPROP_ANCHOR, ANCHOR_RIGHT_UPPER);
-    else ObjectSetInteger(0, name, OBJPROP_ANCHOR, ANCHOR_LEFT_UPPER);
+    ObjectSetInteger(0, name, OBJPROP_ANCHOR, ANCHOR_LEFT_UPPER);
 }
 
 void CreateEdit(string name, string text, int x, int y, int w, int h, int size, color txt_color, color bg, bool readonly=false) {
     ObjectCreate(0, name, OBJ_EDIT, 0, 0, 0);
-    ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
+    ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);
     ObjectSetInteger(0, name, OBJPROP_XDISTANCE, x);
     ObjectSetInteger(0, name, OBJPROP_YDISTANCE, y);
     ObjectSetInteger(0, name, OBJPROP_XSIZE, w);
@@ -79,7 +80,7 @@ void CreateEdit(string name, string text, int x, int y, int w, int h, int size, 
 
 void CreateButton(string name, string text, int x, int y, int w, int h, int size, color txt_color, color bg) {
     ObjectCreate(0, name, OBJ_BUTTON, 0, 0, 0);
-    ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
+    ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);
     ObjectSetInteger(0, name, OBJPROP_XDISTANCE, x);
     ObjectSetInteger(0, name, OBJPROP_YDISTANCE, y);
     ObjectSetInteger(0, name, OBJPROP_XSIZE, w);
@@ -97,7 +98,7 @@ void CreateButton(string name, string text, int x, int y, int w, int h, int size
 
 void CreateBG(string name, int x, int y, int w, int h, color bg) {
     ObjectCreate(0, name, OBJ_RECTANGLE_LABEL, 0, 0, 0);
-    ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
+    ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);
     ObjectSetInteger(0, name, OBJPROP_XDISTANCE, x);
     ObjectSetInteger(0, name, OBJPROP_YDISTANCE, y);
     ObjectSetInteger(0, name, OBJPROP_XSIZE, w);
@@ -111,7 +112,7 @@ void CreateBG(string name, int x, int y, int w, int h, color bg) {
 
 void CreateText(string name, string text, int x, int y, int w, int h, int size, color txt_color, ENUM_ALIGN_MODE align = ALIGN_CENTER) {
     ObjectCreate(0, name, OBJ_EDIT, 0, 0, 0);
-    ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_RIGHT_UPPER);
+    ObjectSetInteger(0, name, OBJPROP_CORNER, CORNER_LEFT_UPPER);
     ObjectSetInteger(0, name, OBJPROP_XDISTANCE, x);
     ObjectSetInteger(0, name, OBJPROP_YDISTANCE, y);
     ObjectSetInteger(0, name, OBJPROP_XSIZE, w);
@@ -133,13 +134,14 @@ void CreateText(string name, string text, int x, int y, int w, int h, int size, 
 //| UI Builder                                                       |
 //+------------------------------------------------------------------+
 void BuildGUI() {
-    int BASE_X = 290; // Left edge of panel from the right chart border
-    int BASE_Y = 25;  // Top edge
+    int BASE_X = Panel_X; 
+    int BASE_Y = Panel_Y;  
     int W = 260;
-    int H = 465; // Increased height to cover bottom elements!
+    int H = 465; 
     
-    int VAL_X = BASE_X - W + 20; // text ends 20px padding from right edge
-    int IN_X = BASE_X - 15;      // text begins 15px margin from left edge
+    int IN_X = BASE_X + 15;      // text begins 15px margin from left edge
+    int VAL_X = BASE_X + W - 15; // rightmost boundary of inputs
+    int INNER_W = W - 30;        // width inside the paddings
     
     // Panel BG
     CreateBG("LSC_BG", BASE_X, BASE_Y, W, H, C'28,28,30');
@@ -151,11 +153,11 @@ void BuildGUI() {
     
     // Account details
     CreateLabel("LSC_BAL_L", "Balance:", IN_X, Y, 10, C'160,160,160');
-    CreateLabel("LSC_BAL_V", "$0.00", VAL_X, Y, 10, clrWhite, true);
+    CreateText("LSC_BAL_V", "$0.00", VAL_X - 100, Y-3, 100, 20, 10, clrWhite, ALIGN_RIGHT);
     
     Y += 20;
     CreateLabel("LSC_EQ_L", "Equity:", IN_X, Y, 10, C'160,160,160');
-    CreateLabel("LSC_EQ_V", "$0.00", VAL_X, Y, 10, C'200,200,200', true);
+    CreateText("LSC_EQ_V", "$0.00", VAL_X - 100, Y-3, 100, 20, 10, C'200,200,200', ALIGN_RIGHT);
     
     // Separator line
     CreateLabel("LSC_SEP1", "--------------------------------------------------------", IN_X, Y + 20, 8, C'60,60,65');
@@ -163,51 +165,50 @@ void BuildGUI() {
     Y += 40; // Risk Row
     CreateLabel("LSC_RISK_L", "Risk %", IN_X, Y, 10, C'160,160,160');
     // Align Risk Box
-    CreateButton("LSC_BTN_R_PLUS", "+", VAL_X + 25, Y - 3, 25, 20, 10, clrWhite, C'65,65,70');
-    CreateEdit("LSC_INP_RISK", DoubleToString(g_risk_percent, 2), VAL_X + 75, Y - 3, 50, 20, 9, C'255,200,50', C'20,20,20');
-    CreateButton("LSC_BTN_R_MIN", "-", VAL_X + 100, Y - 3, 25, 20, 10, clrWhite, C'65,65,70');
+    CreateButton("LSC_BTN_R_MIN", "-", VAL_X - 100, Y - 3, 25, 20, 10, clrWhite, C'65,65,70');
+    CreateEdit("LSC_INP_RISK", DoubleToString(g_risk_percent, 2), VAL_X - 75, Y - 3, 50, 20, 9, C'255,200,50', C'20,20,20');
+    CreateButton("LSC_BTN_R_PLUS", "+", VAL_X - 25, Y - 3, 25, 20, 10, clrWhite, C'65,65,70');
     
     Y += 25;
     CreateLabel("LSC_RAMT_L", "Risk Amount", IN_X, Y, 10, C'160,160,160');
-    CreateLabel("LSC_RAMT_V", "$0.00", VAL_X, Y, 10, C'255,100,100', true);
+    CreateText("LSC_RAMT_V", "$0.00", VAL_X - 100, Y-3, 100, 20, 10, C'255,100,100', ALIGN_RIGHT);
     
     Y += 35;
     CreateLabel("LSC_SL_L", "Stop Loss (Price)", IN_X, Y, 10, C'160,160,160');
     int str_d = (int)SymbolInfoInteger(_Symbol, SYMBOL_DIGITS);
-    CreateEdit("LSC_INP_SL", DoubleToString(g_sl_price, str_d), VAL_X + 80, Y - 3, 80, 22, 10, clrWhite, C'20,20,20');
+    CreateEdit("LSC_INP_SL", DoubleToString(g_sl_price, str_d), VAL_X - 80, Y - 3, 80, 22, 10, clrWhite, C'20,20,20');
     
     Y += 30;
     CreateLabel("LSC_TP_L", "Take Profit (Price)", IN_X, Y, 10, C'160,160,160');
-    CreateEdit("LSC_INP_TP", DoubleToString(g_tp_price, str_d), VAL_X + 80, Y - 3, 80, 22, 10, clrWhite, C'20,20,20');
+    CreateEdit("LSC_INP_TP", DoubleToString(g_tp_price, str_d), VAL_X - 80, Y - 3, 80, 22, 10, clrWhite, C'20,20,20');
     
     Y += 25;
-    CreateLabel("LSC_RR", "RR -> 1:1.0", VAL_X, Y, 9, C'100,200,100', true);
+    CreateText("LSC_RR", "RR -> 1:1.0", VAL_X - 100, Y-3, 100, 20, 9, C'100,200,100', ALIGN_RIGHT);
     
     Y += 25;
     CreateLabel("LSC_PIP_L", "1 Lot Risk", IN_X, Y, 10, C'160,160,160');
-    CreateLabel("LSC_PIP_V", "$0.00", VAL_X, Y, 10, clrWhite, true);
+    CreateText("LSC_PIP_V", "$0.00", VAL_X - 100, Y-3, 100, 20, 10, clrWhite, ALIGN_RIGHT);
     
     Y += 30;
     CreateLabel("LSC_POT_LOSS", "-$0.00", IN_X, Y, 10, C'255,80,80');
-    CreateLabel("LSC_POT_PROF", "+$0.00", VAL_X, Y, 10, C'80,255,80', true);
+    CreateText("LSC_POT_PROF", "+$0.00", VAL_X - 100, Y-3, 100, 20, 10, C'80,255,80', ALIGN_RIGHT);
     
     Y += 20;
     CreateLabel("LSC_SEP2", "--------------------------------------------------------", IN_X, Y, 8, C'60,60,65');
     
     Y += 25; // Lot size
-    // Use mathematically bounded text boxes instead of unstructured labels to prevent MT4 anchor overflows!
-    CreateText("LSC_LOT_L", "CALCULATED LOT SIZE", 45, Y, 230, 20, 10, C'160,160,160', ALIGN_CENTER);
+    CreateText("LSC_LOT_L", "CALCULATED LOT SIZE", IN_X, Y, INNER_W, 20, 10, C'160,160,160', ALIGN_CENTER);
     
     Y += 20;
-    CreateText("LSC_LOT_V", "0.00", 45, Y, 230, 42, 24, C'255,215,0', ALIGN_CENTER); // Bright Gold bounded box
+    CreateText("LSC_LOT_V", "0.00", IN_X, Y, INNER_W, 42, 24, C'255,215,0', ALIGN_CENTER); 
     
     Y += 48;
-    // Trade buttons perfectly filling the bottom
-    CreateButton("LSC_BTN_SELL", "SELL NOW", VAL_X + 225, Y, 110, 35, 11, clrWhite, C'190,40,40');
-    CreateButton("LSC_BTN_BUY", "BUY NOW", VAL_X + 110, Y, 110, 35, 11, clrWhite, C'40,160,80');
+    // Trade buttons perfectly filling the bottom width 230
+    CreateButton("LSC_BTN_SELL", "SELL NOW", BASE_X + 15, Y, 110, 35, 11, clrWhite, C'190,40,40');
+    CreateButton("LSC_BTN_BUY", "BUY NOW", BASE_X + 135, Y, 110, 35, 11, clrWhite, C'40,160,80');
     
     Y += 45;
-    CreateText("LSC_STATUS", "Ready", 45, Y, 230, 20, 9, C'150,150,150', ALIGN_CENTER); // Bounded status element
+    CreateText("LSC_STATUS", "Ready", IN_X, Y, INNER_W, 20, 9, C'150,150,150', ALIGN_CENTER); 
 }
 
 //+------------------------------------------------------------------+
